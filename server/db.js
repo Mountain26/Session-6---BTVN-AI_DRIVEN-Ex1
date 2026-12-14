@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
 
-export const db = new DatabaseSync(fileURLToPath(new URL('./data.db', import.meta.url)));
+export const db = new DatabaseSync(process.env.BOOKING_DB_PATH || fileURLToPath(new URL('./data.db', import.meta.url)));
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS rooms (id INTEGER PRIMARY KEY, name TEXT NOT NULL, capacity INTEGER NOT NULL);
@@ -10,6 +10,10 @@ db.exec(`
     title TEXT NOT NULL, date TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL
   );
 `);
+
+if (!db.prepare('PRAGMA table_info(bookings)').all().some((column) => column.name === 'status')) {
+  db.exec("ALTER TABLE bookings ADD COLUMN status TEXT NOT NULL DEFAULT 'confirmed'");
+}
 
 if (db.prepare('SELECT COUNT(*) AS total FROM rooms').get().total === 0) {
   const addRoom = db.prepare('INSERT INTO rooms (id, name, capacity) VALUES (?, ?, ?)');
