@@ -1,3 +1,15 @@
 node_modules/
 dist/
 server/data.db
+server/data.db-*
+artifacts/
+.env
+.env.*
+!.env.example
+.mcp.json
+mcp.json
+mcp-config.json
+.codex/
+.agents/
+*.pem
+*.key

@@ -1,0 +1,48 @@
+{
+  "variant": "A",
+  "checks": [
+    {
+      "name": "Bấm cả ba nút đặt phòng và đóng form",
+      "pass": true
+    },
+    {
+      "name": "Form báo lỗi giờ không hợp lệ",
+      "pass": true
+    },
+    {
+      "name": "Đặt lịch từ form",
+      "pass": true
+    },
+    {
+      "name": "Lịch mới và chỉ lịch Nam hiển thị",
+      "pass": true
+    },
+    {
+      "name": "Xác nhận hủy rồi chọn Giữ lịch",
+      "pass": true
+    },
+    {
+      "name": "Xác nhận hủy lịch",
+      "pass": true
+    },
+    {
+      "name": "Đặt lại giờ đã hủy và chặn trùng giờ",
+      "pass": true
+    },
+    {
+      "name": "Thiếu dữ liệu bị chặn",
+      "pass": true
+    },
+    {
+      "name": "Khởi động lại API giữ dữ liệu",
+      "pass": true
+    }
+  ],
+  "observations": {
+    "primaryColor": "rgb(36, 95, 194)",
+    "navigation": "Phòng họp\nLịch của tôi",
+    "singleDigitDate": "Kiểm thử A 1797221443519\n\nPhòng Sen\n\n5/1/2027 · 17:00 – 18:00\n\nHủy lịch",
+    "cancelledRetained": false,
+    "networkError": "Failed to fetch"
+  }
+}

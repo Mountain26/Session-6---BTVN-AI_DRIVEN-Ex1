@@ -20,9 +20,9 @@ export default function BookingForm({rooms, initial, onBooked}) {
     finally {setSaving(false);}
   };
   return <form className="booking-form card" onSubmit={submit} noValidate>
-    <label>Phòng <select {...field('roomId')} required>{rooms.map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}</select></label>
+    <label>Phòng <select aria-label="Phòng" {...field('roomId')} required>{rooms.map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}</select></label>
     <label>Nội dung <input {...field('title')} required /></label>
-    <label>Ngày <span className="date-control"><input type="date" {...field('date')} required /><span>{formatDate(form.date)}</span></span></label>
+    <label>Ngày <span className="date-control"><input aria-label="Ngày" type="date" {...field('date')} required /><span>{formatDate(form.date)}</span></span></label>
     <div className="time-fields"><label>Từ <input type="time" {...field('startTime')} required /></label><label>Đến <input type="time" {...field('endTime')} required /></label></div>
     <button disabled={saving || !rooms.length}>{saving ? 'Đang đặt phòng…' : message?.error ? 'Thử lại đặt phòng' : 'Đặt phòng'}</button>
     {message && <p className={message.error ? 'error' : 'success'} role={message.error ? 'alert' : 'status'}>{message.text}</p>}

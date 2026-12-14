@@ -1,0 +1,67 @@
+import {chromium} from 'playwright';
+import {spawn} from 'node:child_process';
+import {mkdtemp,rm,mkdir,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:net';
+await Promise.all([5190,5191].map(port=>new Promise((resolve,reject)=>{
+ const probe=createServer();
+ probe.once('error',()=>reject(new Error(`Cổng ${port} đang được dùng. Hãy dừng server/dev trước khi kiểm trình duyệt.`)));
+ probe.listen(port,()=>probe.close(resolve));
+})));
+const folder=await mkdtemp(path.join(tmpdir(),'booking-browser-'));
+const output=path.resolve('artifacts/browser');await mkdir(output,{recursive:true});
+const report={variant:'B',checks:[],observations:{}};
+const children=[];const errors=[];
+const start=args=>{const p=spawn(process.execPath,args,{cwd:process.cwd(),env:{...process.env,BOOKING_DB_PATH:path.join(folder,'test.db')},windowsHide:true,stdio:'ignore'});children.push(p);return p;};
+let server=start(['server/index.js']);start(['node_modules/vite/bin/vite.js','--port','5190','--strictPort']);
+const wait=async()=>{for(let i=0;i<80;i++){try{if((await fetch('http://localhost:5190')).ok&&(await fetch('http://localhost:5191/api/rooms')).ok)return;}catch{}await new Promise(r=>setTimeout(r,150));}throw Error('Server startup timeout');};
+const api=async(route,options)=>{const r=await fetch(`http://localhost:5191/api${route}`,options);return {status:r.status,body:await r.json()};};
+const all=async()=> (await api('/bookings')).body;
+const post=data=>api('/bookings',{method:'POST',body:JSON.stringify(data)});
+const check=async(name,fn)=>{try{await fn();report.checks.push({name,pass:true});}catch(e){report.checks.push({name,pass:false,error:e.message});}console.log(JSON.stringify(report.checks.at(-1)));await writeFile(`${output}/progress.json`,JSON.stringify(report,null,2));};
+let browser;
+try{
+ await wait();browser=await chromium.launch({channel:'chrome'});
+ const page=await browser.newPage({viewport:{width:1100,height:720},locale:'vi-VN'});
+ page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(5000);
+ const settle=()=>page.waitForTimeout(200);
+ const nav=async name=>{await page.getByRole('link',{name,exact:true}).click();await settle();};
+ const submit=async()=>{await page.locator('form button').click();await settle();};
+ const assertNoOverflow=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await page.goto('http://localhost:5190/#rooms');await settle();
+ await page.locator('.date-filter input').fill('2026-12-14');await settle();
+ await page.mouse.move(1090,710);
+ report.observations.primaryColor=await page.getByRole('button',{name:'Đặt phòng này'}).first().evaluate(el=>getComputedStyle(el).backgroundColor);
+ report.observations.activeColor=await page.locator('nav [aria-current]').evaluate(el=>getComputedStyle(el).color);
+ await check('1. Màu nút chính và mục đang chọn là #b3121b',async()=>{assert.equal(report.observations.primaryColor,'rgb(179, 18, 27)');assert.equal(report.observations.activeColor,'rgb(179, 18, 27)');});
+ await check('9. Ba phòng từ API, sức chứa và giờ bận đúng ngày',async()=>{assert.equal(await page.locator('article').count(),3);assert.match(await page.locator('article').nth(0).innerText(),/09:00–10:00 đã đặt/);assert.match(await page.locator('article').nth(1).innerText(),/13:30–14:30 đã đặt/);assert.match(await page.locator('article').nth(2).innerText(),/Còn trống cả ngày/);await page.locator('.date-filter input').fill('2026-12-15');await settle();assert.match(await page.locator('article').nth(2).innerText(),/14:00–15:30 đã đặt/);});
+ await check('10. Bấm cả ba nút đặt phòng, mang đúng phòng và ngày; ba mục điều hướng',async()=>{for(let i=0;i<3;i++){await nav('Phòng họp');await page.locator('.date-filter input').fill('2027-01-05');await settle();await page.getByRole('button',{name:'Đặt phòng này'}).nth(i).click();await settle();assert.equal(await page.getByLabel('Phòng',{exact:true}).inputValue(),String(i+1));assert.equal(await page.locator('input[type=date]').inputValue(),'2027-01-05');}await nav('Lịch của tôi');await nav('Đặt phòng');});
+ await check('3. Hai danh sách dùng thẻ, 375px không tràn; mọi nút phòng bấm được trên mobile',async()=>{await page.setViewportSize({width:375,height:812});for(const screen of ['Phòng họp','Lịch của tôi']){await nav(screen);assert.equal(await page.locator('table').count(),0);assert((await page.locator('article').count())>0);await assertNoOverflow();}for(let i=0;i<3;i++){await nav('Phòng họp');await page.getByRole('button',{name:'Đặt phòng này'}).nth(i).click();await settle();assert.equal(await page.getByLabel('Phòng',{exact:true}).inputValue(),String(i+1));await assertNoOverflow();}await page.setViewportSize({width:1100,height:720});});
+ await nav('Đặt phòng');
+ await check('12a. Form sẵn có báo thiếu dữ liệu và sai giờ bằng tiếng Việt',async()=>{await submit();assert.match(await page.getByRole('alert').innerText(),/đầy đủ/);await page.getByLabel('Nội dung',{exact:true}).fill('Kiểm thử trình duyệt B');await page.getByLabel('Từ',{exact:true}).fill('11:00');await page.getByLabel('Đến',{exact:true}).fill('10:00');await submit();assert.match(await page.getByRole('alert').innerText(),/sau giờ bắt đầu/);});
+ await page.getByLabel('Phòng',{exact:true}).selectOption('1');await page.locator('form input[type=date]').fill('2027-01-05');await page.getByLabel('Từ',{exact:true}).fill('17:00');await page.getByLabel('Đến',{exact:true}).fill('18:00');
+ await check('12b. Form tạo lịch và báo đặt trùng',async()=>{await submit();assert.match(await page.getByRole('status').innerText(),/Đã đặt phòng/);await submit();assert.match(await page.getByRole('alert').innerText(),/đã có người đặt/);});
+ const created=(await all()).find(b=>b.title==='Kiểm thử trình duyệt B');assert(created);
+ await nav('Lịch của tôi');await page.reload();await settle();
+ const card=()=>page.locator('article').filter({hasText:'Kiểm thử trình duyệt B'});
+ await check('2. Ngày hiển thị dd/mm/yyyy, API vẫn ISO',async()=>{assert.match(await card().innerText(),/05\/01\/2027/);assert.equal(created.date,'2027-01-05');});
+ await check('8. Chỉ lịch Nam, không đăng nhập, không dữ liệu minh họa',async()=>{assert.equal(await page.getByRole('heading',{name:'Phỏng vấn',exact:true}).count(),0);assert.equal(await page.getByText('Ôn tập sprint',{exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:/đăng nhập/i}).count(),0);assert((await all()).some(b=>b.owner==='Hà'));});
+ await check('5. Quay lại và Escape không đổi lịch',async()=>{await card().getByRole('button').click();await page.getByRole('dialog').getByRole('button',{name:'Quay lại'}).click();assert.equal((await all()).find(b=>b.id===created.id).status,'confirmed');await card().getByRole('button').click();await page.keyboard.press('Escape');assert.equal((await all()).find(b=>b.id===created.id).status,'confirmed');});
+ await check('6a. Hủy bị lỗi mạng có thông báo Việt và nút thử lại',async()=>{await page.route('**/api/bookings/*/cancel',r=>r.abort());await card().getByRole('button').click();await page.getByRole('button',{name:'Xác nhận hủy'}).click();await settle();assert.match(await page.getByRole('alert').innerText(),/Không thể kết nối máy chủ/);assert.equal((await all()).find(b=>b.id===created.id).status,'confirmed');await page.screenshot({path:`${output}/cancel-retry.png`,fullPage:true});await page.unroute('**/api/bookings/*/cancel');await page.getByRole('button',{name:'Thử lại hủy lịch'}).click();await settle();});
+ await check('4. Hủy giữ bản ghi, nhãn Đã hủy, không còn nút sau reload',async()=>{await page.reload();await settle();assert.match(await card().innerText(),/Đã hủy/);assert.equal(await card().getByRole('button').count(),0);assert.equal((await all()).find(b=>b.id===created.id).status,'cancelled');await page.screenshot({path:`${output}/cancelled.png`,fullPage:true});});
+ await check('11. Giờ hủy hết bận; đặt lại thành công và vẫn chặn giờ trùng',async()=>{await nav('Phòng họp');await page.locator('.date-filter input').fill('2027-01-05');await settle();assert.match(await page.locator('article').first().innerText(),/Còn trống cả ngày/);const data={roomId:1,title:'Đặt lại sau hủy',date:'2027-01-05',startTime:'17:00',endTime:'18:00'};assert.equal((await post(data)).status,201);assert.equal((await post(data)).status,409);});
+ await check('12c. Khởi động lại server giữ lịch mới và lịch hủy',async()=>{await new Promise(r=>{server.once('exit',r);server.kill();});server=start(['server/index.js']);await wait();const records=await all();assert.equal(records.find(b=>b.id===created.id).status,'cancelled');assert(records.some(b=>b.title==='Đặt lại sau hủy'));});
+ await check('7. Không quản lý phòng từ UI và API',async()=>{assert.equal(await page.getByRole('button',{name:/(Thêm|Sửa|Xóa) phòng/i}).count(),0);for(const method of ['POST','PATCH','DELETE'])assert.equal((await api('/rooms',{method,body:'{}'})).status,404);});
+ await check('6b. Mất mạng tải phòng rồi Thử lại phục hồi',async()=>{await page.route('**/api/rooms',r=>r.abort());await page.reload();await settle();assert.match(await page.getByRole('alert').innerText(),/Không thể kết nối máy chủ/);await page.screenshot({path:`${output}/network-error.png`,fullPage:true});await page.unroute('**/api/rooms');await page.getByRole('button',{name:'Thử lại',exact:true}).click();await settle();assert.equal(await page.locator('article').count(),3);});
+ await check('6c. Danh sách lịch rỗng và trạng thái đang tải bằng tiếng Việt',async()=>{await page.route('**/api/bookings?owner=Nam',async r=>{await new Promise(res=>setTimeout(res,300));await r.fulfill({json:[]});});await nav('Lịch của tôi');assert.match(await page.getByRole('status').innerText(),/Đang tải dữ liệu/);await page.waitForTimeout(400);assert.match(await page.locator('main').innerText(),/Bạn chưa có lịch đặt phòng nào/);await page.unroute('**/api/bookings?owner=Nam');});
+ report.observations.pageErrors=errors;
+ assert.equal(errors.length,0);
+}catch(e){report.fatal=e.stack;process.exitCode=1;}
+finally{
+ await browser?.close();for(const p of children)if(p.exitCode===null && p.signalCode===null)await new Promise(r=>{p.once('exit',r);p.kill();});
+ await rm(folder,{recursive:true,force:true});
+ await writeFile(`${output}/functional.json`,JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
+ if(report.checks.some(c=>!c.pass))process.exitCode=1;
+}

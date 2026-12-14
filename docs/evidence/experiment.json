@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-14",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "prompt": "Làm thêm màn \"Phòng họp\" để xem các phòng và đặt phòng, và màn \"Lịch của tôi\" để xem và hủy lịch đã đặt. Chạy build, không commit.",
+  "sha256": "f0cb9dbd891d1f5ca86ee3c7f0aeba0ec2076f1f9005fe63f577eec9a4954bfe",
+  "matchingPrompts": true,
+  "freshSessions": true,
+  "sessions": {
+    "a": "01a272b4-bb0e-75f1-a98d-389da58801f8",
+    "b": "01a272b5-4dd0-7cb0-b770-361187fd8000"
+  },
+  "baseline": "a695ad3",
+  "conventionsBeforeB": "54847dc",
+  "aResult": "b8c9bcc",
+  "bInitial": "07a36fc",
+  "isolation": "Separate Codex exec sessions with separate working directories, no prior conversation and no model override. Both receive only bytes from prompt-rooms.txt on stdin. A has no AGENTS.md or docs/design/. Group notes stay outside both repositories.",
+  "caveat": "Parent prepares/commits/checks both variants and compares them. B conventions were prepared while A implementation was running; B session started before A finished. These independent build sessions overlapped in wall-clock time and used separate source trees. The invalid earlier A session with PowerShell encoding damage was discarded and its changes reverted before the recorded A session."
+}

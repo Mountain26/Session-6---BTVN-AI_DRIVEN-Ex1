@@ -1,0 +1,45 @@
+# So sánh lượt A và lượt B
+
+Kiểm ngày 14/12/2026. Cột B là bản cuối sau sửa nhãn truy cập. “Đạt” nghĩa là đạt toàn bộ quyết định, “chưa đạt toàn bộ” không tính điểm đạt. Nội dung quyết định được chép nguyên văn từ AGENTS.md cuối cùng.
+
+[JSON A](docs/evidence/a/functional.json) · [JSON B](docs/evidence/b/functional.json) · [Thông tin hai phiên](docs/evidence/experiment.json)
+
+| # | Quyết định (chép từ AGENTS.md) | Cách kiểm trên web | Lượt A | Lượt B | Bằng chứng |
+|---|---|---|---|---|---|
+| 1 | Nút chính và mục điều hướng đang chọn dùng màu đỏ `#b3121b`. | Đo computed style của nút chính và mục đang chọn. | Không đạt: nút xanh rgb(36,95,194), mục chọn xanh. | Đạt: cả hai rgb(179,18,27). | [Ảnh phòng](docs/evidence/comparison/rooms.png); JSON A primaryColor; JSON B bước 1. |
+| 2 | Ngày hiển thị dạng `dd/mm/yyyy`; giá trị gửi API và lưu trong cơ sở dữ liệu giữ `yyyy-mm-dd`. Với bộ chọn ngày native, hiển thị thêm ngày đã chọn theo dạng `dd/mm/yyyy` bên cạnh. | Tạo lịch 05/01/2027; xem thẻ và dữ liệu API. | Không đạt: hiển thị 5/1/2027, không đủ hai chữ số; API vẫn ISO. | Đạt: 05/01/2027; API 2027-01-05, có ngày phụ cạnh input native. | JSON A singleDigitDate; JSON B bước 2. |
+| 3 | Danh sách phòng và lịch dùng thẻ, không dùng bảng; ở chiều rộng 375px không có cuộn ngang và mọi nút vẫn bấm được. | Xem cả hai danh sách ở 1100px và 375px; bấm các nút phòng. | Đạt: thẻ, không bảng, không tràn ngang. | Đạt: thẻ, không bảng, không tràn; bấm cả ba nút trên điện thoại. | [Phòng mobile](docs/evidence/comparison/rooms-mobile.png), [lịch mobile](docs/evidence/comparison/my-bookings-mobile.png); probe.log hai bản; JSON B bước 3. |
+| 4 | Hủy lịch chỉ đổi trạng thái sang `cancelled`, giữ nguyên bản ghi; sau tải lại, thẻ vẫn hiện nhãn “Đã hủy” và không còn nút hủy. | Tạo lịch, xác nhận hủy, reload, đối chiếu API và nút trên thẻ. | Không đạt: DELETE xóa bản ghi; cancelledRetained=false sau reload. | Đạt: bản ghi vẫn còn, status=cancelled, nhãn Đã hủy và không nút hủy. | JSON A cancelledRetained; JSON B bước 4; [ảnh sau hủy](docs/evidence/b/cancelled.png). |
+| 5 | Trước khi hủy phải hỏi xác nhận; chọn quay lại không thay đổi dữ liệu. | Bấm Hủy lịch rồi Giữ lịch/Quay lại; B thử thêm Escape. | Đạt: xác nhận inline, Giữ lịch không đổi dữ liệu. | Đạt: hộp thoại xác nhận; Quay lại và Escape không đổi dữ liệu. | JSON A bước Xác nhận hủy rồi chọn Giữ lịch; JSON B bước 5. |
+| 6 | Thông báo thành công, lỗi, trạng thái tải và danh sách rỗng đều bằng tiếng Việt; lỗi mạng phải có cách thử lại. | Chặn request tải phòng và hủy lịch, kiểm thông báo/thử lại; giả lập lịch rỗng và tải chậm. | Không đạt: lỗi mạng hiện Failed to fetch bằng tiếng Anh; trạng thái bình thường bằng tiếng Việt. | Đạt: thông báo Việt; bấm Thử lại tải phòng và Thử lại hủy lịch thành công; loading/empty Việt. | [Lỗi mạng A](docs/evidence/a/network-error.png), [lỗi mạng B](docs/evidence/b/network-error.png), [thử lại hủy](docs/evidence/b/cancel-retry.png); JSON B 6a–6c. |
+| 7 | Chỉ xem và đặt phòng; không có nút hoặc API thêm, sửa, xóa phòng. | Rà các nút; gọi POST/PATCH/DELETE /api/rooms. | Đạt: giao diện chỉ xem/đặt; server chỉ GET rooms. | Đạt: không có nút quản lý phòng, ba mutation method trả 404. | Ảnh phòng hai bản, source trong app-a.bundle và server/index.js; JSON B bước 7. |
+| 8 | Người dùng hiện tại là Nam, không thêm đăng nhập hoặc bộ chọn người dùng; “Lịch của tôi” chỉ hiển thị lịch của Nam từ API. | Mở Lịch của tôi; kiểm seed Hà vẫn còn ở DB/API nhưng không hiện ở danh sách Nam. | Đạt: owner=Nam; không đăng nhập, không thêm dữ liệu từ mockup. | Đạt: chỉ Nam; không có Phỏng vấn hoặc Ôn tập sprint trên màn của Nam. | JSON A bước Lịch mới và chỉ lịch Nam hiển thị; JSON B bước 8; [ảnh lịch](docs/evidence/comparison/my-bookings.png). |
+| 9 | Màn “Phòng họp” hiển thị tên, sức chứa và các giờ đã đặt trong ngày được chọn; không tính lịch đã hủy vào giờ bận. | Đổi 14/12 sang 15/12; kiểm giờ phòng Sen, Trúc và Mai; kiểm lại sau hủy. | Không đạt: chỉ tên/sức chứa; không có chọn ngày và giờ bận. | Đạt: ngày 14 có Sen 09:00–10:00, Trúc 13:30–14:30; ngày 15 có Mai 14:00–15:30; lịch hủy không còn bận. | [Ảnh phòng](docs/evidence/comparison/rooms.png); JSON B bước 9 và 11. |
+| 10 | Mỗi nút “Đặt phòng này” mở form sẵn có với đúng phòng và ngày đang chọn; ba mục “Đặt phòng”, “Phòng họp”, “Lịch của tôi” đều điều hướng được. | Bấm nút ở từng phòng sau chọn ngày 05/01; kiểm form; bấm ba mục điều hướng. | Không đạt đầy đủ: ba nút chọn đúng phòng và Đóng được, nhưng không có ngày đang chọn và mục Đặt phòng riêng. | Đạt: cả ba nút mang đúng roomId/date; đủ ba mục điều hướng. | JSON A bước Bấm cả ba nút đặt phòng và đóng form; navigation; JSON B bước 10. |
+| 11 | Khi hủy xong, đặt lại cùng phòng/ngày/khung giờ phải thành công; các lịch đang còn hiệu lực vẫn chặn đặt trùng. | Hủy lịch 17:00–18:00 rồi đặt lại và gửi yêu cầu trùng lần nữa. | Đạt: đặt lại 201, trùng lần nữa 409 (do xóa lịch cũ). | Đạt: đặt lại 201, trùng lần nữa 409; lịch cũ vẫn cancelled. | JSON A bước Đặt lại giờ đã hủy và chặn trùng giờ; JSON B bước 11. |
+| 12 | Luồng đặt phòng sẵn có tiếp tục tạo lịch qua API và báo lỗi dữ liệu thiếu, giờ kết thúc không sau giờ bắt đầu, hoặc lịch trùng; dữ liệu mới và trạng thái hủy vẫn tồn tại sau tải lại trang và khởi động lại server. Các trường hiển thị có tên truy cập đúng nhãn nhìn thấy, không gộp các lựa chọn hoặc ngày phụ vào tên trường. | Thử form thiếu dữ liệu, giờ sai, đặt trùng, tạo lịch; reload và restart server; kiểm nhãn trường. | Chưa đạt toàn bộ: form chuyển vào panel vẫn đặt/validate/lưu lịch mới được, nhưng bản ghi hủy đã bị xóa nên không giữ trạng thái hủy khi restart. | Đạt sau chỉnh nhãn: form cũ vẫn truy cập được; lỗi thiếu/sai giờ/trùng rõ ràng; lịch mới và cancelled giữ sau restart; nhãn Phòng/Ngày tìm đúng. | JSON A các bước form/khởi động lại và cancelledRetained=false; JSON B 12a–12c và 10; npm test; [ghi nhận lỗi nhãn ban đầu](docs/evidence/b-initial/selector-check.json). |
+
+## Ghi nhanh cả hai lượt
+
+- Màn đã có từ trước: A chuyển form đặt phòng vào panel dưới thẻ; tạo lịch, báo sai giờ, chặn trùng và lưu lịch mới vẫn hoạt động, nhưng không còn mục Đặt phòng riêng. B giữ màn form và đủ ba mục; thử lại form thiếu dữ liệu, giờ sai, đặt trùng, tạo lịch và reload đều đạt.
+- Các nút mới: A bấm cả ba nút đặt, Đóng, hai mục điều hướng, Hủy lịch, Giữ lịch và Xác nhận hủy. B bấm ba mục, ba nút đặt trên desktop/mobile, Đặt phòng/Thử lại đặt phòng, Hủy lịch, Quay lại, Xác nhận hủy, Thử lại hủy lịch và Thử lại tải dữ liệu; kiểm thêm Escape.
+- Agent thêm ngoài câu giao ngắn: A thêm màu xanh, nhãn “KHÔNG GIAN LÀM VIỆC”, hiển thị người đặt và xác nhận hủy. B thêm helper ngày, trạng thái cancelled, hộp xác nhận và cơ chế thử lại theo quy ước; thêm test API và tùy chọn đường dẫn DB/PORT phục vụ kiểm thử. Không thêm đăng nhập hoặc quản lý phòng.
+- Dữ liệu: cùng ba phòng và ba lịch starter; danh sách của Nam chỉ có hai lịch. Không chép lịch “Ôn tập sprint” trong mockup. B kiểm trình duyệt bằng DB tạm nên dữ liệu thử không trộn vào ảnh so sánh.
+- Build A, build B và npm test của B đều thành công. Kiểm trình duyệt A có 9 bước thao tác đạt; B có 16 bước đạt, không lỗi JavaScript. Số bước thao tác khác với số quyết định đạt: A vẫn chạy được nhiều luồng dù sai quy ước.
+
+## Lượt sửa B và quy ước bổ sung
+
+Bản B đầu: 07a36fc. Khi tìm trường bằng nhãn chính xác “Phòng”, kiểm thử bị timeout vì label chứa cả các option; đây là vấn đề tên truy cập, không phải bằng chứng nút đặt bị hỏng. Giữ báo cáo lỗi và ảnh đầu tại b-initial. Sửa select và input ngày bằng aria-label rõ ràng, bổ sung yêu cầu tên truy cập vào quyết định 12; không thêm quyết định thứ 13. Chạy lại toàn bộ 16 bước, build và chụp lại cả bốn ảnh B: đều đạt. Bộ rà giao diện độc lập kết luận ship trong phạm vi ảnh và mã nguồn đã xem.
+
+## Tính độc lập và giới hạn thực nghiệm
+
+Hai lượt chạy bằng hai phiên Codex exec mới, cùng câu trong prompt-rooms.txt và hai working directory riêng; đã đối chiếu lại câu gốc của từng phiên, khớp nguyên văn. Không truyền lịch sử cuộc trò chuyện cha vào hai phiên, không chỉ định model khác nhau. A không có AGENTS.md/docs/design, tin nhắn nhóm ở ngoài cả hai repo.
+
+Để tiết kiệm thời gian, việc chuẩn bị quy ước B và hai phiên triển khai có chồng lấp thời gian: B bắt đầu sau commit quy ước nhưng trước lúc A kết thúc. Vì vậy thao tác thực tế không hoàn toàn tuần tự như đề; hai phiên vẫn độc lập về ngữ cảnh và source. Một phiên A lỗi encoding trước đó đã bị loại, source được khôi phục từ starter trước phiên A được ghi nhận. Parent phụ trách chuẩn bị, kiểm thử, commit và so sánh. Bằng chứng chỉ trích câu giao và metadata an toàn; không nộp toàn bộ log phiên có cấu hình môi trường.
+
+## Kết luận
+
+- Số quyết định đạt toàn bộ: **A 5/12**, **B cuối 12/12**.
+- Màu thương hiệu, giữ lịch hủy và bố cục/giờ bận là những lựa chọn không thể suy ra chắc chắn từ lời giao ngắn.
+- A tự làm đúng thẻ, xác nhận hủy và lọc Nam; các thành công đó được ghi nhận, không quy sai vì thiếu quy ước.
+- B không lệch quy tắc nghiệp vụ sau kiểm tra; vấn đề nhãn truy cập được sửa, bổ sung quyết định 12 và kiểm lại đủ 16 bước.

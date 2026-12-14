@@ -13,4 +13,4 @@
 9. Màn “Phòng họp” hiển thị tên, sức chứa và các giờ đã đặt trong ngày được chọn; không tính lịch đã hủy vào giờ bận.
 10. Mỗi nút “Đặt phòng này” mở form sẵn có với đúng phòng và ngày đang chọn; ba mục “Đặt phòng”, “Phòng họp”, “Lịch của tôi” đều điều hướng được.
 11. Khi hủy xong, đặt lại cùng phòng/ngày/khung giờ phải thành công; các lịch đang còn hiệu lực vẫn chặn đặt trùng.
-12. Form đặt phòng sẵn có tiếp tục tạo lịch qua API và báo lỗi dữ liệu thiếu, giờ kết thúc không sau giờ bắt đầu, hoặc lịch trùng; dữ liệu mới và trạng thái hủy vẫn tồn tại sau tải lại trang và khởi động lại server.
+12. Luồng đặt phòng sẵn có tiếp tục tạo lịch qua API và báo lỗi dữ liệu thiếu, giờ kết thúc không sau giờ bắt đầu, hoặc lịch trùng; dữ liệu mới và trạng thái hủy vẫn tồn tại sau tải lại trang và khởi động lại server. Các trường hiển thị có tên truy cập đúng nhãn nhìn thấy, không gộp các lựa chọn hoặc ngày phụ vào tên trường.

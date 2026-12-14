@@ -27,7 +27,7 @@ function LoadState({state, children, empty}) {
 function Rooms({rooms, date, setDate, revision, onBook}) {
   const bookings = useApi(`/bookings?date=${encodeURIComponent(date)}`, revision);
   return <>
-    <label className="date-filter">Ngày <span className="date-control"><input type="date" value={date} onChange={(event) => {if (event.target.value) setDate(event.target.value);}} /><span>{formatDate(date)}</span></span></label>
+    <label className="date-filter">Ngày <span className="date-control"><input aria-label="Ngày" type="date" value={date} onChange={(event) => {if (event.target.value) setDate(event.target.value);}} /><span>{formatDate(date)}</span></span></label>
     <LoadState state={rooms} empty="Chưa có phòng họp.">
       {bookings.loading || bookings.error ? <LoadState state={bookings} /> : <div className="card-grid">{rooms.data.map((room) => {
         const busy = bookings.data.filter((booking) => booking.room_id === room.id && booking.status !== 'cancelled');

@@ -1,0 +1,16 @@
+(node:17240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+API: http://localhost:5191
+
+
+  VITE v7.1.5  ready in 402 ms
+
+
+  ➜  Local:   http://localhost:5190/
+
+  ➜  Network: use --host to expose
+
+rooms: mobile overflow=false
+my-bookings: mobile overflow=false
+pageerrors=[]

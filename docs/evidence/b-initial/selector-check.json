@@ -1,0 +1,32 @@
+{
+  "variant": "B",
+  "checks": [
+    {
+      "name": "1. Màu nút chính và mục đang chọn là #b3121b",
+      "pass": true
+    },
+    {
+      "name": "9. Ba phòng từ API, sức chứa và giờ bận đúng ngày",
+      "pass": true
+    },
+    {
+      "name": "10. Bấm cả ba nút đặt phòng, mang đúng phòng và ngày; ba mục điều hướng",
+      "pass": false,
+      "error": "locator.inputValue: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Phòng', { exact: true })\u001b[22m\n"
+    },
+    {
+      "name": "3. Hai danh sách dùng thẻ, 375px không tràn; mọi nút phòng bấm được trên mobile",
+      "pass": false,
+      "error": "locator.inputValue: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Phòng', { exact: true })\u001b[22m\n"
+    },
+    {
+      "name": "12a. Form sẵn có báo thiếu dữ liệu và sai giờ bằng tiếng Việt",
+      "pass": true
+    }
+  ],
+  "observations": {
+    "primaryColor": "rgb(179, 18, 27)",
+    "activeColor": "rgb(179, 18, 27)"
+  },
+  "fatal": "locator.selectOption: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Phòng', { exact: true })\u001b[22m\n\n    at C:\\Users\\OS\\Documents\\AI_DRIVEN\\SS6_EX1\\evidence\\check-b.mjs:38:46"
+}

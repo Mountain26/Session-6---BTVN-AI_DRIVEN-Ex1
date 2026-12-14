@@ -1,0 +1,74 @@
+{
+  "variant": "B",
+  "checks": [
+    {
+      "name": "1. Màu nút chính và mục đang chọn là #b3121b",
+      "pass": true
+    },
+    {
+      "name": "9. Ba phòng từ API, sức chứa và giờ bận đúng ngày",
+      "pass": true
+    },
+    {
+      "name": "10. Bấm cả ba nút đặt phòng, mang đúng phòng và ngày; ba mục điều hướng",
+      "pass": true
+    },
+    {
+      "name": "3. Hai danh sách dùng thẻ, 375px không tràn; mọi nút phòng bấm được trên mobile",
+      "pass": true
+    },
+    {
+      "name": "12a. Form sẵn có báo thiếu dữ liệu và sai giờ bằng tiếng Việt",
+      "pass": true
+    },
+    {
+      "name": "12b. Form tạo lịch và báo đặt trùng",
+      "pass": true
+    },
+    {
+      "name": "2. Ngày hiển thị dd/mm/yyyy, API vẫn ISO",
+      "pass": true
+    },
+    {
+      "name": "8. Chỉ lịch Nam, không đăng nhập, không dữ liệu minh họa",
+      "pass": true
+    },
+    {
+      "name": "5. Quay lại và Escape không đổi lịch",
+      "pass": true
+    },
+    {
+      "name": "6a. Hủy bị lỗi mạng có thông báo Việt và nút thử lại",
+      "pass": true
+    },
+    {
+      "name": "4. Hủy giữ bản ghi, nhãn Đã hủy, không còn nút sau reload",
+      "pass": true
+    },
+    {
+      "name": "11. Giờ hủy hết bận; đặt lại thành công và vẫn chặn giờ trùng",
+      "pass": true
+    },
+    {
+      "name": "12c. Khởi động lại server giữ lịch mới và lịch hủy",
+      "pass": true
+    },
+    {
+      "name": "7. Không quản lý phòng từ UI và API",
+      "pass": true
+    },
+    {
+      "name": "6b. Mất mạng tải phòng rồi Thử lại phục hồi",
+      "pass": true
+    },
+    {
+      "name": "6c. Danh sách lịch rỗng và trạng thái đang tải bằng tiếng Việt",
+      "pass": true
+    }
+  ],
+  "observations": {
+    "primaryColor": "rgb(179, 18, 27)",
+    "activeColor": "rgb(179, 18, 27)",
+    "pageErrors": []
+  }
+}
